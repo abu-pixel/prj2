@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Portfolio — Interactive CSS Demo</title>
+<style>
+:root{
+  --bg-90: #071028;
+  --bg-100:#081427;
+  --accent-1:#6c4df0;
+  --accent-2:#00c6df;
+  --glass-1: rgba(255,255,255,0.06);
+  --glass-2: rgba(255,255,255,0.03);
+  --muted: rgba(255,255,255,0.7);
+  --radius-lg: 14px;
+  --ease: cubic-bezier(.2,.9,.25,1);
+  --shadow-1: 0 8px 32px rgba(2,8,23,0.55);
+  --ui-size: 420px;
+  --prefers-reduced-motion: no-preference;
+}
+
+/* Reset */
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  background:
+    radial-gradient(700px 300px at 8% 18%, rgba(108,77,240,0.08), transparent 8%),
+    radial-gradient(600px 240px at 92% 82%, rgba(0,198,223,0.03), transparent 6%),
+    linear-gradient(180deg,var(--bg-100),var(--bg-90));
+  color: #fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:28px;
+  gap:20px;
+  min-height:100vh;
+}
+
+/* Stage */
+.stage{
+  width:min(1180px,96vw);
+  aspect-ratio:16/9;
+  display:grid;
+  grid-template-columns: 1fr var(--ui-size);
+  gap:20px;
+  padding:26px;
+  border-radius:var(--radius-lg);
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.007));
+  border:1px solid rgba(255,255,255,0.03);
+  box-shadow: var(--shadow-1);
+  overflow:hidden;
+}
+
+/* Scene column */
+.scene{
+  position:relative;
+  border-radius:10px;
+  padding:20px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.012), rgba(255,255,255,0.004));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  perspective:1200px;
+  overflow:hidden;
+}
+
+/* Particles */
+.particles{ position:absolute; inset:0; pointer-events:none; }
+.particles span{
+  position:absolute;
+  width:7px;height:7px;border-radius:50%;
+  background:rgba(255,255,255,0.06);
+  transform:translate3d(0,0,0);
+  animation: drift 12s linear infinite;
+  filter: blur(.6px);
+  mix-blend-mode:screen;
+  opacity:.12;
+}
+@keyframes drift{
+  0%{ transform: translateY(8vh) translateX(0) scale(.85) rotate(0) }
+  50%{ transform: translateY(-32vh) translateX(18vw) scale(1.12) rotate(180deg) }
+  100%{ transform: translateY(8vh) translateX(-12vw) scale(.9) rotate(360deg) }
+}
+
+/* Planet & rings */
+.planet-wrap{
+  width:320px;height:320px;
+  transform-style:preserve-3d;
+  transition: transform 600ms var(--ease);
+  display:grid; place-items:center;
+}
+.planet{
+  width:224px;height:224px;border-radius:50%;
+  background:
+    radial-gradient(circle at 28% 18%, rgba(255,255,255,0.05), transparent 14%),
+    linear-gradient(180deg, rgba(108,77,240,0.22), rgba(0,198,223,0.12));
+  box-shadow: 0 24px 60px rgba(6,12,40,0.6), inset 0 -8px 40px rgba(0,0,0,0.45);
+  transform-style:preserve-3d;
+  animation: rotate-slow 22s linear infinite;
+}
+@keyframes rotate-slow{ to { transform: rotateY(360deg) } }
+
+.rings{
+  position:absolute; inset:50% auto auto 50%;
+  transform:translate(-50%,-50%) rotateX(60deg) rotateZ(-20deg);
+  width:420px;height:420px;border-radius:50%;
+  pointer-events:none; opacity:.9;
+  transition: transform 700ms var(--ease), opacity 600ms var(--ease);
+}
+.rings::before, .rings::after{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  box-shadow: 0 0 0 6px rgba(108,77,240,0.06), 0 0 40px 18px rgba(108,77,240,0.02) inset;
+  transform:rotate(12deg);
+  animation: ring-spin 14s linear infinite;
+}
+.rings::after{ transform:rotate(-8deg); filter:blur(2px) }
+@keyframes ring-spin{ to { transform: rotate(360deg) } }
+
+/* Floating info cards (subtle) */
+.card{
+  position:absolute;
+  background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.008));
+  border:1px solid rgba(255,255,255,0.04);
+  backdrop-filter: blur(6px) saturate(110%);
+  padding:12px;
+  border-radius:10px;
+  width:150px;
+  transform: translateZ(36px);
+  box-shadow: 0 8px 24px rgba(2,6,23,0.45);
+  transition: transform 450ms var(--ease), opacity 350ms var(--ease);
+}
+.card h4{ font-size:13px; margin:0 0 6px 0; letter-spacing:0.2px }
+.card p{ font-size:12px; margin:0; color:var(--muted) }
+
+/* card positions */
+.card.a{ left:8%; top:10% }
+.card.b{ right:6%; top:8% }
+.card.c{ left:6%; bottom:12% }
+.card.d{ right:12%; bottom:14% }
+
+/* Control panel (right column) */
+.panel{
+  padding:18px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  align-items:stretch;
+}
+.brand{
+  display:flex; gap:12px; align-items:center;
+}
+.logo{
+  width:48px;height:48px;border-radius:12px;
+  background: linear-gradient(135deg,var(--accent-1),var(--accent-2));
+  display:grid;place-items:center;font-weight:700;color:white;font-size:16px;
+  box-shadow: 0 8px 28px rgba(6,12,40,0.5);
+}
+.title{ font-size:15px;font-weight:700 }
+.subtitle{ font-size:12px;color:var(--muted) }
+
+/* Controls */
+.controls{ display:flex; flex-direction:column; gap:10px; margin-top:8px }
+.switch{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:12px; padding:10px; border-radius:10px; background:var(--glass-2);
+  border:1px solid rgba(255,255,255,0.02);
+}
+.switch .meta{ display:flex; flex-direction:column; gap:2px }
+.switch label{ font-size:13px; cursor:pointer }
+.switch .hint{ font-size:11px; color:var(--muted) }
+
+/* Toggle visual (CSS-only) */
+.toggle{
+  --size:38px;
+  width:var(--size); height:22px; border-radius:999px; background:rgba(255,255,255,0.04);
+  position:relative; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.02);
+  flex-shrink:0;
+}
+.toggle::after{
+  content:""; position:absolute; width:18px;height:18px;border-radius:50%;
+  background:white; top:2px; left:2px; transition: transform 280ms var(--ease);
+}
+
+/* Hidden checkboxes for state */
+input[type="checkbox"]{ position:absolute; left:-9999px }
+
+/* Toggle checked state movement (pure CSS) */
+input#tilt:checked + .toggle::after { transform: translateX(16px) }
+input#particles:checked + .toggle::after { transform: translateX(16px) }
+input#rings:checked + .toggle::after { transform: translateX(16px) }
+
+/* Toggle effects on scene */
+.controls input#tilt:checked ~ .scene .planet-wrap{ transform: rotateX(14deg) rotateY(18deg) scale(.985) }
+.controls input#tilt:not(:checked) ~ .scene .planet-wrap{ transform: none }
+
+/* Particles */
+.controls input#particles:checked ~ .scene .particles span{ opacity:1; animation-duration:8s }
+.controls input#particles:not(:checked) ~ .scene .particles span{ opacity:.08; animation-duration:24s }
+
+/* Rings */
+.controls input#rings:checked ~ .scene .rings{ opacity:1; transform: translateZ(0) rotateX(60deg) }
+.controls input#rings:not(:checked) ~ .scene .rings{ opacity:.35; transform: translateZ(-40px) rotateX(40deg) }
+
+/* CTA buttons (plain anchors styled) */
+.cta{ margin-top:auto; display:flex; gap:10px }
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:11px 14px; border-radius:10px; font-weight:700; text-decoration:none;
+  border:none; cursor:pointer;
+}
+.btn.primary{
+  background: linear-gradient(90deg,var(--accent-1),var(--accent-2));
+  color:white; box-shadow: 0 10px 28px rgba(6,12,40,0.56);
+}
+.btn.ghost{
+  background:transparent; border:1px solid rgba(255,255,255,0.06);
+  color:var(--muted);
+}
+
+/* Focus styles for accessibility */
+:focus-visible{ outline:3px solid rgba(108,77,240,0.22); outline-offset:2px; border-radius:8px }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce){ 
+  .planet, .rings, .particles span { animation: none !important }
+  .planet-wrap{ transition:none }
+}
+
+/* Responsive */
+@media (max-width:980px){
+  .stage{ grid-template-columns: 1fr; aspect-ratio: 12/7; }
+  .panel{ order:2 }
+  .scene{ order:1; min-height:360px }
+}
+</style>
+</head>
+<body>
+  <div class="stage" role="application" aria-label="Interactive CSS demo">
+    <!-- Left: Scene -->
+    <div class="scene" aria-hidden="false">
+      <div class="particles" aria-hidden="true">
+        <span style="left:6%; top:12%;"></span>
+        <span style="left:14%; top:60%;"></span>
+        <span style="left:24%; top:36%;"></span>
+        <span style="left:42%; top:22%;"></span>
+        <span style="left:58%; top:42%;"></span>
+        <span style="left:72%; top:10%;"></span>
+        <span style="left:84%; top:68%;"></span>
+        <span style="left:92%; top:34%;"></span>
+      </div>
+
+      <div class="planet-wrap" aria-hidden="false">
+        <div class="planet" role="img" aria-label="rotating orb"></div>
+        <div class="rings" aria-hidden="true"></div>
+
+        <div class="card a">
+          <h4>3D transforms</h4>
+          <p>Perspective, rotateY, preserve-3d.</p>
+        </div>
+        <div class="card b">
+          <h4>Glass UI</h4>
+          <p>Backdrop filter, soft borders, depth.</p>
+        </div>
+        <div class="card c">
+          <h4>Pure CSS animation</h4>
+          <p>Declarative loops with keyframes.</p>
+        </div>
+        <div class="card d">
+          <h4>CSS-only controls</h4>
+          <p>State via hidden inputs and labels.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Controls -->
+    <aside class="panel" aria-label="controls">
+      <div class="brand" aria-hidden="false">
+        <div class="logo" aria-hidden="true">PRF</div>
+        <div>
+          <div class="title">Interactive CSS Demo</div>
+          <div class="subtitle">Single-file · No JavaScript · Recruiter-ready</div>
+        </div>
+      </div>
+
+      <form class="controls" onsubmit="return false" aria-labelledby="controls-title">
+        <div class="switch">
+          <div class="meta">
+            <label for="tilt">3D tilt</label>
+            <div class="hint">Subtle slant for depth</div>
+          </div>
+          <div>
+            <input id="tilt" type="checkbox" aria-describedby="tilt" />
+            <div class="toggle" role="presentation" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="switch">
+          <div class="meta">
+            <label for="particles">Particles</label>
+            <div class="hint">Ambient motion</div>
+          </div>
+          <div>
+            <input id="particles" type="checkbox" checked aria-describedby="particles" />
+            <div class="toggle" role="presentation" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="switch">
+          <div class="meta">
+            <label for="rings">Rings</label>
+            <div class="hint">Orbit details</div>
+          </div>
+          <div>
+            <input id="rings" type="checkbox" checked aria-describedby="rings" />
+            <div class="toggle" role="presentation" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div style="height:6px"></div>
+
+        <div style="font-size:13px; color:var(--muted)">
+          Use these to demonstrate interactive state — all implemented with CSS only.
+        </div>
+
+        <div class="cta" role="group" aria-label="actions">
+          <a class="btn primary" href="#" title="Open project (demo only)">View demo</a>
+          <a class="btn ghost" href="#" title="Inspect styles">Inspect styles</a>
+        </div>
+      </form>
+    </aside>
+  </div>
+</body>
+</html>
